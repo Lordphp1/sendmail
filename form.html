@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Bulk Email Sender</title>
+  <style>/* minimal styling */ body{font-family:Arial;margin:20px;} textarea,input{width:100%;margin:6px 0;padding:8px;} button{padding:10px 14px}</style>
+</head>
+<body>
+  <h2>Bulk Email Sender</h2>
+  <label>Sender Name</label>
+  <input id="senderName" placeholder="CryptoMart Team" />
+  <label>Reply-To Email</label>
+  <input id="replyTo" type="email" placeholder="support@yourdomain.com" />
+  <label>Recipients (comma or newline separated)</label>
+  <textarea id="recipients" rows="6" placeholder="one@a.com, two@b.com"></textarea>
+  <label>Subject</label>
+  <input id="subject" />
+  <label>Message</label>
+  <textarea id="message" rows="8"></textarea>
+  <button id="sendBtn">Send</button>
+  <p id="status"></p>
+
+  <script>
+    document.getElementById("sendBtn").addEventListener("click", async () => {
+      const status = document.getElementById("status");
+      status.textContent = "Queuing...";
+      const senderName = document.getElementById("senderName").value;
+      const replyTo = document.getElementById("replyTo").value;
+      const subject = document.getElementById("subject").value;
+      const message = document.getElementById("message").value;
+      const recipientsRaw = document.getElementById("recipients").value;
+      const recipients = recipientsRaw.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
+      if(recipients.length===0){ alert("Add recipients"); status.textContent=""; return; }
+
+      try {
+        const res = await fetch("http://localhost:3000/send-emails", { // in production use full Render URL
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ senderName, replyTo, subject, message, recipients })
+        });
+        const data = await res.json();
+        status.textContent = data.message || "Queued.";
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
